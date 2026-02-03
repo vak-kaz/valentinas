@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentino kvietimas 💗</title>
+  <style>
+    :root{
+      --pink1:#ff4fa3;
+      --pink2:#ff9ad5;
+      --card: rgba(255,255,255,0.22);
+      --border: rgba(255,255,255,0.35);
+      --text:#ffffff;
+      --shadow: rgba(0,0,0,0.18);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      background: radial-gradient(circle at top, var(--pink2), var(--pink1));
+      color:var(--text);
+      padding:18px;
+    }
+    .card{
+      width:min(720px,100%);
+      padding:26px 20px;
+      border-radius:26px;
+      background:var(--card);
+      border:1px solid var(--border);
+      box-shadow:0 18px 50px var(--shadow);
+      backdrop-filter: blur(10px);
+      text-align:center;
+      position:relative;
+      z-index:2;
+    }
+    h1{
+      margin:0 0 18px;
+      font-size:clamp(22px, 3.8vw, 36px);
+      line-height:1.15;
+      text-shadow:0 6px 18px rgba(0,0,0,0.25);
+    }
+    .buttons{
+      margin-top:18px;
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    button{
+      border:none;
+      cursor:pointer;
+      padding:14px 18px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:16px;
+      transition: transform .15s ease, filter .15s ease;
+      box-shadow:0 12px 28px rgba(0,0,0,0.22);
+      min-width:140px;
+    }
+    button:hover{
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.05);
+    }
+    .yes{
+      background: linear-gradient(180deg, #ffffff, #ffd0e8);
+      color:#b3005a;
+    }
+    .no{
+      background: linear-gradient(180deg, #ffe7f3, #ffc0de);
+      color:#8a0040;
+    }
+    .ps{
+      margin-top:16px;
+      font-size:14px;
+      opacity:.95;
+    }
+
+    /* hearts */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:1;
+      overflow:hidden;
+    }
+    .heart{
+      position:absolute;
+      bottom:-40px;
+      opacity:.85;
+      animation: floatUp linear forwards;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.2));
+    }
+    @keyframes floatUp{
+      0% { transform: translateY(0) translateX(0) scale(.9); opacity:0; }
+      10%{ opacity:.9; }
+      100%{ transform: translateY(-110vh) translateX(var(--drift)) scale(1.25); opacity:0; }
+    }
+
+    /* modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,0.35);
+      z-index:5;
+      padding:18px;
+    }
+    .modal.show{ display:grid; }
+    .modalBox{
+      width:min(540px,100%);
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius:26px;
+      padding:26px 18px;
+      text-align:center;
+      box-shadow:0 18px 50px rgba(0,0,0,0.25);
+      backdrop-filter: blur(12px);
+      animation: pop .25s ease;
+    }
+    @keyframes pop{
+      from{ transform: scale(.92); opacity:.4; }
+      to{ transform: scale(1); opacity:1; }
+    }
+    .modalIcon{
+      font-size: clamp(64px, 9vw, 110px);
+      line-height:1;
+      margin: 0 0 10px;
+      text-shadow: 0 10px 22px rgba(0,0,0,0.25);
+    }
+    .modalBox h2{
+      margin:0 0 10px;
+      font-size: clamp(20px, 3.4vw, 30px);
+      text-shadow:0 6px 18px rgba(0,0,0,0.25);
+    }
+    .modalBox p{
+      margin:0;
+      font-size:16px;
+      opacity:.95;
+    }
+    .closeBtn{
+      margin-top:14px;
+      background: linear-gradient(180deg, #ffffff, #ffd0e8);
+      color:#b3005a;
+      min-width:160px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="card">
+    <h1>Labas, Samanta, kuri tuoj perkops į 4 dešimtį! Ar tu būsi Ginto valentinė?</h1>
+
+    <div class="buttons">
+      <button class="yes" id="yesBtn">Taip 💗</button>
+      <button class="no" id="noBtn">Ne 🙈</button>
+    </div>
+
+    <div class="ps">P.S. Širdelių niekada nebus per daug.</div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modalBox">
+      <div class="modalIcon" id="modalIcon">💖</div>
+      <h2 id="modalTitle">Sveikinu! 💖</h2>
+      <p id="modalText">Tu jau pasiruošus žengti į 4 dešimtį!</p>
+      <button class="closeBtn" id="closeBtn">Uždaryti 💗</button>
+    </div>
+  </div>
+
+  <script>
+    // hearts
+    const heartsContainer = document.getElementById("hearts");
+    const heartSymbols = ["💗","💖","💘","💕","💞","💓","❤️"];
+
+    function spawnHeart(){
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = heartSymbols[Math.floor(Math.random()*heartSymbols.length)];
+
+      const left = Math.random()*100;
+      const size = 14 + Math.random()*26;
+      const duration = 4 + Math.random()*5;
+      const drift = (Math.random()*140 - 70) + "px";
+
+      heart.style.left = left + "vw";
+      heart.style.fontSize = size + "px";
+      heart.style.animationDuration = duration + "s";
+      heart.style.setProperty("--drift", drift);
+
+      heartsContainer.appendChild(heart);
+      setTimeout(()=>heart.remove(), duration*1000);
+    }
+    setInterval(spawnHeart, 120);
+
+    // modal
+    const modal = document.getElementById("modal");
+    const modalIcon = document.getElementById("modalIcon");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText  = document.getElementById("modalText");
+    const closeBtn   = document.getElementById("closeBtn");
+
+    function openModal(icon, title, text){
+      modalIcon.textContent = icon;
+      modalTitle.textContent = title;
+      modalText.textContent = text;
+      modal.classList.add("show");
+      for (let i=0;i<18;i++) setTimeout(spawnHeart, i*25);
+    }
+    function closeModal(){
+      modal.classList.remove("show");
+    }
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e)=>{ if(e.target===modal) closeModal(); });
+
+    // buttons
+    document.getElementById("yesBtn").addEventListener("click", ()=>{
+      openModal("💖", "Sveikinu! 💖", "Tu jau pasiruošus žengti į 4 dešimtį!");
+    });
+
+    document.getElementById("noBtn").addEventListener("click", ()=>{
+      openModal("❌", "❌ Šis variantas neteisingas!", "Bandyk dar kartą — teisingas atsakymas slepiasi ten, kur daugiau širdelių. 💗");
+    });
+  </script>
+</body>
+</html>
